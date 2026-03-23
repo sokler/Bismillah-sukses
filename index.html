@@ -1,0 +1,2216 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --bg: #f7f9f4;
+        --card: #ffffff;
+        --card2: #f0f5ee;
+        --em: #1a6b45;
+        --em2: #10503a;
+        --gold: #c9962a;
+        --gold2: #f0c040;
+        --text: #1a2e1e;
+        --text2: #4a6355;
+        --text3: #8aab96;
+        --border: #d4e6d0;
+        --shadow: rgba(26, 107, 69, 0.1);
+        --red: #e84c4c;
+        --blue: #3a7ec9;
+        --purple: #7c5cbf;
+        --check: #1a6b45;
+        --uncheck: #d4e6d0;
+        --modal-bg: rgba(10, 30, 15, 0.55);
+        --pill: #e6f4ed;
+        --pill-t: #1a6b45;
+      }
+      .dark {
+        --bg: #0e1a12;
+        --card: #162019;
+        --card2: #1e2e20;
+        --em: #3aaa6a;
+        --em2: #50c87a;
+        --gold: #f0c040;
+        --gold2: #ffd060;
+        --text: #e8f5ec;
+        --text2: #9dc4a8;
+        --text3: #4a7a58;
+        --border: #1e3825;
+        --shadow: rgba(0, 200, 90, 0.07);
+        --red: #ff6b6b;
+        --blue: #6aafff;
+        --purple: #b39dff;
+        --check: #3aaa6a;
+        --uncheck: #1e3825;
+        --modal-bg: rgba(0, 0, 0, 0.7);
+        --pill: #1a3a22;
+        --pill-t: #3aaa6a;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        overflow-x: hidden;
+        transition:
+          background 0.3s,
+          color 0.3s;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: "Playfair Display", serif;
+      }
+
+      /* ---- App Shell ---- */
+      #app {
+        max-width: 420px;
+        margin: 0 auto;
+        min-height: 100vh;
+        position: relative;
+        padding-bottom: 80px;
+      }
+
+      /* ---- Top Bar ---- */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px 8px;
+        position: sticky;
+        top: 0;
+        background: var(--bg);
+        z-index: 50;
+        transition: background 0.3s;
+      }
+      .topbar-logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .topbar-logo .star {
+        font-size: 22px;
+        line-height: 1;
+      }
+      .topbar-title {
+        font-family: "Playfair Display", serif;
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--em);
+      }
+      .topbar-right {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .icon-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1.5px solid var(--border);
+        background: var(--card);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        color: var(--text2);
+        transition: all 0.2s;
+      }
+      .icon-btn:hover {
+        border-color: var(--em);
+        color: var(--em);
+      }
+
+      /* ---- Nav ---- */
+      .nav {
+        position: fixed;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 420px;
+        background: var(--card);
+        border-top: 1px solid var(--border);
+        display: flex;
+        z-index: 100;
+        padding: 6px 0 10px;
+      }
+      .nav-item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        cursor: pointer;
+        padding: 4px 0;
+        transition: all 0.2s;
+      }
+      .nav-icon {
+        font-size: 20px;
+        transition: transform 0.2s;
+      }
+      .nav-label {
+        font-size: 10px;
+        font-weight: 500;
+        color: var(--text3);
+        transition: color 0.2s;
+      }
+      .nav-item.active .nav-label {
+        color: var(--em);
+      }
+      .nav-item.active .nav-icon {
+        transform: scale(1.15);
+      }
+      .nav-dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--em);
+        margin-top: 1px;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .nav-item.active .nav-dot {
+        opacity: 1;
+      }
+
+      /* ---- Pages ---- */
+      .page {
+        display: none;
+        padding: 0 16px;
+        animation: fadeUp 0.3s ease;
+      }
+      .page.active {
+        display: block;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ---- Cards ---- */
+      .card {
+        background: var(--card);
+        border-radius: 18px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        margin-bottom: 12px;
+        box-shadow: 0 2px 12px var(--shadow);
+      }
+      .card-sm {
+        background: var(--card2);
+        border-radius: 14px;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        margin-bottom: 10px;
+      }
+
+      /* ---- Hero Banner ---- */
+      .hero {
+        background: linear-gradient(135deg, var(--em) 0%, var(--em2) 100%);
+        border-radius: 22px;
+        padding: 20px;
+        margin-bottom: 14px;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        top: -30px;
+        right: -20px;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .hero::after {
+        content: "";
+        position: absolute;
+        bottom: -20px;
+        right: 30px;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .hero-date {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 4px;
+      }
+      .hero-greeting {
+        font-size: 20px;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 2px;
+      }
+      .hero-sub {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.75);
+        margin-bottom: 14px;
+      }
+      .hero-progress {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 100px;
+        height: 8px;
+        margin-bottom: 6px;
+        overflow: hidden;
+      }
+      .hero-bar {
+        height: 100%;
+        background: var(--gold2);
+        border-radius: 100px;
+        transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .hero-pct {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.9);
+        display: flex;
+        justify-content: space-between;
+      }
+
+      /* ---- Quote Card ---- */
+      .quote-card {
+        background: linear-gradient(135deg, #fdf8ec, #fef3d0);
+        border: 1px solid #e8d48a;
+        border-radius: 16px;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+        position: relative;
+      }
+      .dark .quote-card {
+        background: linear-gradient(135deg, #1e1a08, #2a2210);
+        border-color: #5a4a1a;
+      }
+      .quote-mark {
+        font-size: 32px;
+        color: var(--gold);
+        line-height: 0.8;
+        margin-bottom: 4px;
+        font-family: "Playfair Display", serif;
+      }
+      .quote-text {
+        font-size: 13px;
+        color: var(--text2);
+        line-height: 1.6;
+        font-style: italic;
+        margin-bottom: 6px;
+      }
+      .quote-source {
+        font-size: 11px;
+        color: var(--gold);
+        font-weight: 600;
+      }
+
+      /* ---- Summary Row ---- */
+      .summary-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .sum-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 11px 8px;
+        text-align: center;
+      }
+      .sum-icon {
+        font-size: 20px;
+        margin-bottom: 4px;
+      }
+      .sum-val {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--em);
+        line-height: 1.1;
+      }
+      .sum-label {
+        font-size: 10px;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+
+      /* ---- Section Header ---- */
+      .sec-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 14px 0 8px;
+      }
+      .sec-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .sec-title .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--em);
+        flex-shrink: 0;
+      }
+      .sec-badge {
+        font-size: 11px;
+        background: var(--pill);
+        color: var(--pill-t);
+        padding: 2px 10px;
+        border-radius: 100px;
+        font-weight: 500;
+      }
+
+      /* ---- Checklist ---- */
+      .time-group {
+        margin-bottom: 14px;
+      }
+      .tg-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .tg-icon {
+        font-size: 18px;
+      }
+      .tg-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text2);
+      }
+      .tg-prog {
+        margin-left: auto;
+        font-size: 11px;
+        color: var(--text3);
+      }
+
+      .check-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px 14px;
+        margin-bottom: 7px;
+        cursor: pointer;
+        transition: all 0.25s;
+        user-select: none;
+        position: relative;
+        overflow: hidden;
+      }
+      .check-item.done {
+        background: var(--card2);
+        border-color: var(--em);
+        opacity: 0.85;
+      }
+      .check-item.done .ci-text {
+        color: var(--text3);
+        text-decoration: line-through;
+      }
+      .check-box {
+        width: 24px;
+        height: 24px;
+        border-radius: 8px;
+        border: 2px solid var(--uncheck);
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s;
+        background: transparent;
+      }
+      .check-item.done .check-box {
+        background: var(--check);
+        border-color: var(--check);
+      }
+      .check-icon {
+        color: #fff;
+        font-size: 13px;
+        opacity: 0;
+        transform: scale(0.5);
+        transition: all 0.2s;
+      }
+      .check-item.done .check-icon {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .ci-text {
+        font-size: 13.5px;
+        font-weight: 400;
+        color: var(--text);
+        flex: 1;
+        transition: color 0.2s;
+      }
+      .ci-xp {
+        font-size: 11px;
+        color: var(--gold);
+        font-weight: 600;
+        margin-left: auto;
+      }
+      .ripple {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(26, 107, 69, 0.15);
+        transform: scale(0);
+        animation: ripple 0.5s ease-out forwards;
+        pointer-events: none;
+      }
+      @keyframes ripple {
+        to {
+          transform: scale(3);
+          opacity: 0;
+        }
+      }
+
+      /* ---- Streak & Level ---- */
+      .streak-row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .streak-card {
+        flex: 1;
+        background: linear-gradient(135deg, #ff6b35, #ff3f00);
+        border-radius: 16px;
+        padding: 14px;
+        text-align: center;
+      }
+      .dark .streak-card {
+        background: linear-gradient(135deg, #a83300, #7a2000);
+      }
+      .streak-num {
+        font-size: 28px;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1;
+      }
+      .streak-label {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.8);
+        margin-top: 3px;
+      }
+      .level-card {
+        flex: 1;
+        background: linear-gradient(135deg, var(--gold), #e8a820);
+        border-radius: 16px;
+        padding: 14px;
+        text-align: center;
+      }
+      .dark .level-card {
+        background: linear-gradient(135deg, #7a5500, #5a3e00);
+      }
+      .level-num {
+        font-size: 28px;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1;
+      }
+      .level-label {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.8);
+        margin-top: 3px;
+      }
+      .xp-bar {
+        height: 5px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 100px;
+        margin-top: 6px;
+        overflow: hidden;
+      }
+      .xp-fill {
+        height: 100%;
+        background: #fff;
+        border-radius: 100px;
+        transition: width 1s;
+      }
+
+      /* ---- Badges ---- */
+      .badges-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 14px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+      .badge-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        min-width: 64px;
+      }
+      .badge-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        border: 2px solid var(--border);
+      }
+      .badge-icon.earned {
+        border-color: var(--gold);
+      }
+      .badge-icon.locked {
+        filter: grayscale(1);
+        opacity: 0.45;
+      }
+      .badge-name {
+        font-size: 9px;
+        color: var(--text3);
+        text-align: center;
+        line-height: 1.2;
+      }
+
+      /* ---- Hafalan Page ---- */
+      .haf-header {
+        background: linear-gradient(135deg, var(--em), var(--em2));
+        border-radius: 20px;
+        padding: 18px;
+        margin-bottom: 14px;
+        color: #fff;
+      }
+      .haf-target-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      .haf-title {
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .haf-target {
+        font-size: 12px;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 3px 10px;
+        border-radius: 100px;
+      }
+      .haf-ring {
+        position: relative;
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 10px;
+      }
+      .ring-svg {
+        transform: rotate(-90deg);
+      }
+      .ring-track {
+        fill: none;
+        stroke: rgba(255, 255, 255, 0.2);
+        stroke-width: 8;
+      }
+      .ring-fill {
+        fill: none;
+        stroke: var(--gold2);
+        stroke-width: 8;
+        stroke-linecap: round;
+        stroke-dasharray: 220;
+        stroke-dashoffset: 154;
+        transition: stroke-dashoffset 1s;
+      }
+      .ring-text {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 18px;
+        font-weight: 700;
+        color: #fff;
+        text-align: center;
+        line-height: 1;
+      }
+      .ring-sub {
+        font-size: 9px;
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      .haf-input-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .haf-input {
+        flex: 1;
+        background: var(--card);
+        border: 1.5px solid var(--border);
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 14px;
+        font-family: "DM Sans", sans-serif;
+        color: var(--text);
+        outline: none;
+        transition: border 0.2s;
+      }
+      .haf-input:focus {
+        border-color: var(--em);
+      }
+      .haf-btn {
+        background: var(--em);
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        padding: 10px 18px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .haf-btn:hover {
+        background: var(--em2);
+      }
+
+      .murajaah-list {
+        margin-bottom: 14px;
+      }
+      .mj-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px 14px;
+        margin-bottom: 8px;
+      }
+      .mj-surah {
+        font-size: 13.5px;
+        font-weight: 500;
+        flex: 1;
+        color: var(--text);
+      }
+      .mj-date {
+        font-size: 11px;
+        color: var(--text3);
+      }
+      .mj-done {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--pill);
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        transition: all 0.2s;
+      }
+      .mj-done.ok {
+        background: var(--em);
+        color: #fff;
+      }
+
+      /* ---- Weekly Page ---- */
+      .week-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 5px;
+        margin-bottom: 16px;
+      }
+      .wd {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+      }
+      .wd-name {
+        font-size: 9px;
+        color: var(--text3);
+        font-weight: 500;
+      }
+      .wd-num {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text2);
+      }
+      .wd-bar-wrap {
+        height: 60px;
+        width: 100%;
+        display: flex;
+        align-items: flex-end;
+      }
+      .wd-bar {
+        width: 100%;
+        border-radius: 4px 4px 0 0;
+        transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        min-height: 4px;
+      }
+      .wd-pct {
+        font-size: 8px;
+        color: var(--text3);
+      }
+      .wd.today .wd-num {
+        color: var(--em);
+        font-weight: 700;
+      }
+      .wd.best .wd-bar {
+        background: var(--gold);
+      }
+      .wd:not(.best) .wd-bar {
+        background: var(--em);
+      }
+
+      .stat-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .stat-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 14px;
+      }
+      .stat-label {
+        font-size: 11px;
+        color: var(--text3);
+        margin-bottom: 4px;
+      }
+      .stat-value {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--em);
+      }
+      .stat-unit {
+        font-size: 12px;
+        color: var(--text3);
+        margin-left: 2px;
+      }
+      .stat-trend {
+        font-size: 11px;
+        color: #3aaa6a;
+        margin-top: 3px;
+      }
+
+      /* ---- Stats Page ---- */
+      .mini-chart {
+        height: 100px;
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        padding: 8px 0;
+      }
+      .mc-bar {
+        flex: 1;
+        border-radius: 6px 6px 0 0;
+        background: var(--em);
+        opacity: 0.7;
+        transition:
+          height 0.8s,
+          opacity 0.2s;
+        cursor: pointer;
+        min-height: 4px;
+      }
+      .mc-bar:hover {
+        opacity: 1;
+      }
+
+      /* ---- Pomodoro ---- */
+      .pomodoro {
+        text-align: center;
+        padding: 10px 0;
+      }
+      .pomo-ring {
+        position: relative;
+        width: 150px;
+        height: 150px;
+        margin: 0 auto 14px;
+      }
+      .pomo-svg {
+        transform: rotate(-90deg);
+      }
+      .pomo-track {
+        fill: none;
+        stroke: var(--border);
+        stroke-width: 10;
+      }
+      .pomo-fill {
+        fill: none;
+        stroke: var(--em);
+        stroke-width: 10;
+        stroke-linecap: round;
+        transition: stroke-dashoffset 0.5s;
+      }
+      .pomo-time {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--em);
+        font-family: "Playfair Display", serif;
+      }
+      .pomo-label {
+        font-size: 11px;
+        color: var(--text3);
+        margin-top: 4px;
+      }
+      .pomo-btns {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .pomo-btn {
+        padding: 8px 22px;
+        border-radius: 100px;
+        border: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .pomo-start {
+        background: var(--em);
+        color: #fff;
+      }
+      .pomo-reset {
+        background: var(--card2);
+        color: var(--text2);
+        border: 1px solid var(--border);
+      }
+
+      /* ---- AI Chat ---- */
+      .ai-section {
+        margin-bottom: 14px;
+      }
+      .ai-history {
+        max-height: 220px;
+        overflow-y: auto;
+        margin-bottom: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .ai-msg {
+        font-size: 13px;
+        line-height: 1.55;
+        padding: 10px 13px;
+        border-radius: 14px;
+        max-width: 90%;
+      }
+      .ai-msg.user {
+        background: var(--em);
+        color: #fff;
+        align-self: flex-end;
+        border-radius: 14px 14px 4px 14px;
+      }
+      .ai-msg.bot {
+        background: var(--card2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        align-self: flex-start;
+        border-radius: 14px 14px 14px 4px;
+      }
+      .ai-input-row {
+        display: flex;
+        gap: 8px;
+      }
+      .ai-input {
+        flex: 1;
+        background: var(--card);
+        border: 1.5px solid var(--border);
+        border-radius: 100px;
+        padding: 9px 16px;
+        font-size: 13px;
+        font-family: "DM Sans", sans-serif;
+        color: var(--text);
+        outline: none;
+        transition: border 0.2s;
+      }
+      .ai-input:focus {
+        border-color: var(--em);
+      }
+      .ai-send {
+        background: var(--em);
+        color: #fff;
+        border: none;
+        border-radius: 100px;
+        padding: 9px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .ai-typing {
+        font-size: 12px;
+        color: var(--text3);
+        padding: 4px 14px;
+        font-style: italic;
+      }
+
+      /* ---- Settings ---- */
+      .setting-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .setting-item:last-child {
+        border-bottom: none;
+      }
+      .setting-label {
+        font-size: 14px;
+        color: var(--text);
+      }
+      .setting-sub {
+        font-size: 11px;
+        color: var(--text3);
+        margin-top: 1px;
+      }
+      .toggle {
+        width: 44px;
+        height: 24px;
+        border-radius: 100px;
+        background: var(--uncheck);
+        cursor: pointer;
+        position: relative;
+        transition: background 0.25s;
+        border: none;
+        flex-shrink: 0;
+      }
+      .toggle.on {
+        background: var(--check);
+      }
+      .toggle::after {
+        content: "";
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        top: 3px;
+        left: 3px;
+        transition: left 0.25s;
+      }
+      .toggle.on::after {
+        left: 23px;
+      }
+      .setting-btn {
+        background: var(--em);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 7px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      /* ---- Notification Toast ---- */
+      .toast {
+        position: fixed;
+        top: 80px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-20px);
+        background: var(--em);
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 100px;
+        font-size: 13px;
+        font-weight: 500;
+        z-index: 999;
+        opacity: 0;
+        transition: all 0.3s;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* ---- Journal ---- */
+      .journal-area {
+        width: 100%;
+        min-height: 100px;
+        background: var(--card);
+        border: 1.5px solid var(--border);
+        border-radius: 14px;
+        padding: 12px;
+        font-size: 13.5px;
+        font-family: "DM Sans", sans-serif;
+        color: var(--text);
+        resize: none;
+        outline: none;
+        line-height: 1.6;
+        transition: border 0.2s;
+        margin-bottom: 8px;
+      }
+      .journal-area:focus {
+        border-color: var(--em);
+      }
+      .journal-save {
+        background: var(--em);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 9px 22px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+      }
+      .journal-entries {
+        margin-top: 12px;
+      }
+      .je-item {
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 11px 14px;
+        margin-bottom: 8px;
+      }
+      .je-date {
+        font-size: 10px;
+        color: var(--text3);
+        margin-bottom: 4px;
+      }
+      .je-text {
+        font-size: 13px;
+        color: var(--text2);
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Top Bar -->
+      <div class="topbar">
+        <div class="topbar-logo">
+          <span class="star">🌿</span>
+          <span class="topbar-title">Bismillah & Success</span>
+        </div>
+        <div class="topbar-right">
+          <button class="icon-btn" id="darkToggle" title="Dark/Light Mode">
+            🌙
+          </button>
+          <button class="icon-btn" id="notifBtn" title="Notifikasi">🔔</button>
+        </div>
+      </div>
+
+      <!-- Pages -->
+
+      <!-- HOME -->
+      <div class="page active" id="page-home">
+        <div style="padding-top: 4px">
+          <!-- Hero -->
+          <div class="hero">
+            <div class="hero-date" id="heroDate"></div>
+            <div class="hero-greeting">السلام عليكم Boss 👋</div>
+            <div class="hero-sub">Semangat! Hari ini penuh berkah.</div>
+            <div class="hero-progress">
+              <div class="hero-bar" id="heroBar" style="width: 0%"></div>
+            </div>
+            <div class="hero-pct">
+              <span id="heroPct">0% selesai</span
+              ><span id="heroCount">0/18 tasks</span>
+            </div>
+          </div>
+
+          <!-- Quote -->
+          <div class="quote-card">
+            <div class="quote-mark">"</div>
+            <div class="quote-text" id="quoteText">
+              Sesungguhnya bersama kesulitan ada kemudahan.
+            </div>
+            <div class="quote-source" id="quoteSource">
+              — QS. Al-Insyirah: 6
+            </div>
+          </div>
+
+          <!-- Summary -->
+          <div class="summary-row">
+            <div class="sum-card">
+              <div class="sum-icon">📖</div>
+              <div class="sum-val" id="sumHaf">0</div>
+              <div class="sum-label">Ayat Hafalan</div>
+            </div>
+            <div class="sum-card">
+              <div class="sum-icon">📚</div>
+              <div class="sum-val" id="sumBelajar">0</div>
+              <div class="sum-label">Sesi Belajar</div>
+            </div>
+            <div class="sum-card">
+              <div class="sum-icon">✅</div>
+              <div class="sum-val" id="sumCheck">0</div>
+              <div class="sum-label">Task Selesai</div>
+            </div>
+          </div>
+
+          <!-- Streak & Level -->
+          <div class="streak-row">
+            <div class="streak-card">
+              <div class="streak-num" id="streakNum">🔥 3</div>
+              <div class="streak-label">Hari Berturut</div>
+            </div>
+            <div class="level-card">
+              <div class="level-num" id="levelNum">Lv. 4</div>
+              <div class="level-label">Study Beast ⚡</div>
+              <div class="xp-bar">
+                <div class="xp-fill" id="xpFill" style="width: 60%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Badges -->
+          <div class="sec-head">
+            <div class="sec-title">
+              <div class="dot"></div>
+              Lencana
+            </div>
+          </div>
+          <div class="badges-row">
+            <div class="badge-item">
+              <div class="badge-icon earned">🔥</div>
+              <div class="badge-name">Streak 7 Hari</div>
+            </div>
+            <div class="badge-item">
+              <div class="badge-icon earned">📖</div>
+              <div class="badge-name">Hafidz Mode</div>
+            </div>
+            <div class="badge-item">
+              <div class="badge-icon earned">📚</div>
+              <div class="badge-name">Study Beast</div>
+            </div>
+            <div class="badge-item">
+              <div class="badge-icon locked">⭐</div>
+              <div class="badge-name">30 Hari Konsisten</div>
+            </div>
+            <div class="badge-item">
+              <div class="badge-icon locked">🏆</div>
+              <div class="badge-name">1 Juz Hafal</div>
+            </div>
+          </div>
+
+          <!-- Pomodoro Quick -->
+          <div class="sec-head">
+            <div class="sec-title">
+              <div class="dot"></div>
+              Mode Fokus
+            </div>
+            <span class="sec-badge" id="pomoBadge">Istirahat</span>
+          </div>
+          <div class="card">
+            <div class="pomodoro">
+              <div class="pomo-ring">
+                <svg
+                  class="pomo-svg"
+                  width="150"
+                  height="150"
+                  viewBox="0 0 150 150"
+                >
+                  <circle class="pomo-track" cx="75" cy="75" r="65" />
+                  <circle
+                    class="pomo-fill"
+                    id="pomoFill"
+                    cx="75"
+                    cy="75"
+                    r="65"
+                    stroke-dasharray="408"
+                    stroke-dashoffset="0"
+                  />
+                </svg>
+                <div class="pomo-time" id="pomoTime">25:00</div>
+              </div>
+              <div class="pomo-label" id="pomoLabel">Fokus 25 menit</div>
+              <div class="pomo-btns">
+                <button
+                  class="pomo-btn pomo-start"
+                  id="pomoStartBtn"
+                  onclick="togglePomo()"
+                >
+                  ▶ Mulai
+                </button>
+                <button class="pomo-btn pomo-reset" onclick="resetPomo()">
+                  ↺ Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Quick -->
+          <div class="sec-head">
+            <div class="sec-title">
+              <div class="dot"></div>
+              Evaluasi AI Harian
+            </div>
+          </div>
+          <div class="card ai-section">
+            <div class="ai-history" id="aiHistory">
+              <div class="ai-msg bot">
+                Assalamu'alaikum! Saya siap membantu evaluasi harianmu.
+                Ceritakan perkembanganmu hari ini! 🌿
+              </div>
+            </div>
+            <div id="aiTypingEl" class="ai-typing" style="display: none">
+              AI sedang mengetik...
+            </div>
+            <div class="ai-input-row">
+              <input
+                class="ai-input"
+                id="aiInput"
+                placeholder="Tulis evaluasi hari ini..."
+                onkeydown="if (event.key === 'Enter') sendAI();"
+              />
+              <button class="ai-send" onclick="sendAI()">Kirim</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHECKLIST -->
+      <div class="page" id="page-check">
+        <div style="padding-top: 8px">
+          <div class="sec-head" style="margin-bottom: 12px">
+            <h2 style="font-size: 18px; color: var(--text)">
+              Checklist Harian
+            </h2>
+            <button
+              class="sec-badge"
+              onclick="resetAll()"
+              style="
+                cursor: pointer;
+                border: none;
+                background: var(--pill);
+                color: var(--pill-t);
+                padding: 5px 14px;
+                border-radius: 100px;
+                font-size: 11px;
+                font-weight: 600;
+              "
+            >
+              Reset Hari
+            </button>
+          </div>
+          <div id="checklistContainer"></div>
+        </div>
+      </div>
+
+      <!-- HAFALAN -->
+      <div class="page" id="page-haf">
+        <div style="padding-top: 8px">
+          <div class="haf-header">
+            <div class="haf-target-row">
+              <div class="haf-title">Hafalan Al-Qur'an</div>
+              <div class="haf-target" id="hafTarget">Target: 1 Juz/minggu</div>
+            </div>
+            <div class="haf-ring">
+              <svg class="ring-svg" width="80" height="80" viewBox="0 0 80 80">
+                <circle class="ring-track" cx="40" cy="40" r="32" />
+                <circle class="ring-fill" id="hafRing" cx="40" cy="40" r="32" />
+              </svg>
+              <div class="ring-text">
+                <span id="hafPct">30</span>%
+                <div class="ring-sub">Minggu ini</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sec-head">
+            <div class="sec-title">
+              <div class="dot"></div>
+              Tambah Hafalan Baru
+            </div>
+          </div>
+          <div class="haf-input-row">
+            <input
+              class="haf-input"
+              id="hafSurah"
+              placeholder="Nama Surah / Ayat"
+            />
+            <button class="haf-btn" onclick="addHafalan()">+ Tambah</button>
+          </div>
+
+          <div class="sec-head">
+            <div class="sec-title">
+              <div class="dot"></div>
+              Murajaah Hari Ini
+            </div>
+          </div>
+          <div class="murajaah-list" id="murajaahList">
+            <div class="mj-item">
+              <div class="mj-surah">Al-Mulk (1-10)</div>
+              <div class="mj-date">Kemarin</div>
+              <button class="mj-done" onclick="toggleMJ(this)">✓</button>
+            </div>
+            <div class="mj-item">
+              <div class="mj-surah">Al-Waqiah (full)</div>
+              <div class="mj-date">3 hari lalu</div>
+              <button class="mj-done" onclick="toggleMJ(this)">✓</button>
+            </div>
+            <div class="mj-item">
+              <div class="mj-surah">Yasin (1-30)</div>
+              <div class="mj-date">Minggu ini</div>
+              <button class="mj-done" onclick="toggleMJ(this)">✓</button>
+            </div>
+          </div>
+
+          <div class="sec-head">
+            <div class="sec-title">
+              <div class="dot"></div>
+              Catatan Harian
+            </div>
+          </div>
+          <div class="card">
+            <textarea
+              class="journal-area"
+              id="journalArea"
+              placeholder="Tulis refleksi hafalan hari ini...&#10;Apa yang sulit? Apa yang perlu diulang?"
+            ></textarea>
+            <button class="journal-save" onclick="saveJournal()">
+              💾 Simpan Catatan
+            </button>
+            <div class="journal-entries" id="journalEntries"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MINGGUAN -->
+      <div class="page" id="page-week">
+        <div style="padding-top: 8px">
+          <div class="sec-head" style="margin-bottom: 12px">
+            <h2 style="font-size: 18px; color: var(--text)">
+              Laporan Mingguan
+            </h2>
+            <span class="sec-badge">Maret 2025</span>
+          </div>
+
+          <div class="card">
+            <div class="sec-title" style="margin-bottom: 12px; font-size: 14px">
+              <div class="dot"></div>
+              Progress 7 Hari Terakhir
+            </div>
+            <div class="week-grid" id="weekGrid"></div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-label">Konsistensi</div>
+              <div class="stat-value">86<span class="stat-unit">%</span></div>
+              <div class="stat-trend">↑ 12% dari minggu lalu</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Ayat Dihafal</div>
+              <div class="stat-value">42</div>
+              <div class="stat-trend">Target: 50 ayat</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Sesi Belajar</div>
+              <div class="stat-value">
+                18<span class="stat-unit">sesi</span>
+              </div>
+              <div class="stat-trend">↑ 3 dari minggu lalu</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">XP Diraih</div>
+              <div class="stat-value">840</div>
+              <div class="stat-trend">Level 4 → 5 (960 XP)</div>
+            </div>
+          </div>
+
+          <div class="sec-head">
+            <div class="sec-title">
+              <div class="dot"></div>
+              Grafik Checklist
+            </div>
+          </div>
+          <div class="card">
+            <div class="mini-chart" id="miniChart"></div>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                padding: 0 2px;
+              "
+            >
+              <span style="font-size: 10px; color: var(--text3)">Sen</span>
+              <span style="font-size: 10px; color: var(--text3)">Sel</span>
+              <span style="font-size: 10px; color: var(--text3)">Rab</span>
+              <span style="font-size: 10px; color: var(--text3)">Kam</span>
+              <span style="font-size: 10px; color: var(--text3)">Jum</span>
+              <span style="font-size: 10px; color: var(--text3)">Sab</span>
+              <span style="font-size: 10px; color: var(--text3)">Min</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page" id="page-set">
+        <div style="padding-top: 8px">
+          <div class="sec-head" style="margin-bottom: 12px">
+            <h2 style="font-size: 18px; color: var(--text)">Pengaturan</h2>
+          </div>
+
+          <div class="card">
+            <div
+              class="sec-title"
+              style="margin-bottom: 12px; font-size: 13px; color: var(--text3)"
+            >
+              TAMPILAN
+            </div>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Dark Mode</div>
+                <div class="setting-sub">Tema gelap untuk malam hari</div>
+              </div>
+              <button
+                class="toggle"
+                id="darkToggle2"
+                onclick="toggleDark()"
+              ></button>
+            </div>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Notifikasi</div>
+                <div class="setting-sub">Pengingat waktu ibadah & belajar</div>
+              </div>
+              <button
+                class="toggle on"
+                onclick="this.classList.toggle('on')"
+              ></button>
+            </div>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Sound Feedback</div>
+                <div class="setting-sub">Suara saat task diselesaikan</div>
+              </div>
+              <button
+                class="toggle on"
+                id="soundToggle"
+                onclick="this.classList.toggle('on')"
+              ></button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div
+              class="sec-title"
+              style="margin-bottom: 12px; font-size: 13px; color: var(--text3)"
+            >
+              TARGET
+            </div>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Target Hafalan Mingguan</div>
+                <div class="setting-sub">Ayat per minggu</div>
+              </div>
+              <select
+                style="
+                  background: var(--card2);
+                  border: 1px solid var(--border);
+                  border-radius: 8px;
+                  padding: 5px 10px;
+                  color: var(--text);
+                  font-size: 13px;
+                  outline: none;
+                "
+              >
+                <option>1 Juz</option>
+                <option>2 Halaman</option>
+                <option>5 Halaman</option>
+                <option>Custom</option>
+              </select>
+            </div>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Durasi Pomodoro</div>
+                <div class="setting-sub">Waktu fokus default</div>
+              </div>
+              <select
+                style="
+                  background: var(--card2);
+                  border: 1px solid var(--border);
+                  border-radius: 8px;
+                  padding: 5px 10px;
+                  color: var(--text);
+                  font-size: 13px;
+                  outline: none;
+                "
+                id="pomoDurSel"
+                onchange="changePomoDur()"
+              >
+                <option value="25">25 menit</option>
+                <option value="45">45 menit</option>
+                <option value="50">50 menit</option>
+                <option value="90">90 menit</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div
+              class="sec-title"
+              style="margin-bottom: 12px; font-size: 13px; color: var(--text3)"
+            >
+              DATA
+            </div>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Reset Data Hari Ini</div>
+                <div class="setting-sub">Hapus semua checklist hari ini</div>
+              </div>
+              <button
+                class="setting-btn"
+                onclick="
+                  resetAll();
+                  showToast('Data hari ini direset ✓');
+                "
+              >
+                Reset
+              </button>
+            </div>
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Backup Data</div>
+                <div class="setting-sub">Ekspor data ke file</div>
+              </div>
+              <button
+                class="setting-btn"
+                onclick="showToast('Fitur segera hadir 🛠️')"
+              >
+                Backup
+              </button>
+            </div>
+          </div>
+
+          <div
+            style="
+              text-align: center;
+              padding: 14px 0;
+              color: var(--text3);
+              font-size: 12px;
+            "
+          >
+            Quran & Success Tracker v1.0<br />Made with ❤️ for Umat
+          </div>
+        </div>
+      </div>
+
+      <!-- Nav -->
+      <nav class="nav">
+        <div
+          class="nav-item active"
+          onclick="showPage('home', this)"
+          id="nav-home"
+        >
+          <span class="nav-icon">🏠</span>
+          <span class="nav-label">Beranda</span>
+          <div class="nav-dot"></div>
+        </div>
+        <div class="nav-item" onclick="showPage('check', this)" id="nav-check">
+          <span class="nav-icon">✅</span>
+          <span class="nav-label">Checklist</span>
+          <div class="nav-dot"></div>
+        </div>
+        <div class="nav-item" onclick="showPage('haf', this)" id="nav-haf">
+          <span class="nav-icon">📖</span>
+          <span class="nav-label">Hafalan</span>
+          <div class="nav-dot"></div>
+        </div>
+        <div class="nav-item" onclick="showPage('week', this)" id="nav-week">
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">Mingguan</span>
+          <div class="nav-dot"></div>
+        </div>
+        <div class="nav-item" onclick="showPage('set', this)" id="nav-set">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">Pengaturan</span>
+          <div class="nav-dot"></div>
+        </div>
+      </nav>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      // ===== DATA =====
+      const quotes = [
+        {
+          t: "Sesungguhnya bersama kesulitan ada kemudahan.",
+          s: "QS. Al-Insyirah: 6",
+        },
+        {
+          t: "Dan barang siapa bertakwa kepada Allah, niscaya Dia akan mengadakan baginya jalan keluar.",
+          s: "QS. At-Thalaq: 2",
+        },
+        {
+          t: "Sesungguhnya Allah tidak akan mengubah keadaan suatu kaum sebelum mereka mengubah keadaan diri mereka sendiri.",
+          s: "QS. Ar-Ra'd: 11",
+        },
+        {
+          t: "Barang siapa keluar untuk mencari ilmu maka ia berada di jalan Allah hingga ia pulang.",
+          s: "HR. Tirmidzi",
+        },
+        {
+          t: "Sebaik-baik kalian adalah yang mempelajari Al-Qur'an dan mengajarkannya.",
+          s: "HR. Bukhari",
+        },
+        {
+          t: "Sukses bukan soal seberapa cepat, tapi seberapa konsisten.",
+          s: "— Kutipan Produktivitas",
+        },
+        {
+          t: "Disiplin adalah jembatan antara tujuan dan pencapaian.",
+          s: "— Jim Rohn",
+        },
+      ];
+
+      const checklistData = [
+        {
+          time: "🌅 Pagi",
+          items: [
+            { text: "Subuh + Dzikir Pagi", xp: 30, done: false },
+            { text: "Murajaah Hafalan Lama", xp: 40, done: false },
+            { text: "Olahraga Ringan", xp: 20, done: false },
+            { text: "Belajar Fokus (Materi Utama)", xp: 50, done: false },
+          ],
+        },
+        {
+          time: "☀️ Siang",
+          items: [
+            { text: "Belajar Konsep Baru", xp: 40, done: false },
+            { text: "Latihan Soal", xp: 35, done: false },
+            { text: "Istirahat + Tidur Siang", xp: 15, done: false },
+          ],
+        },
+        {
+          time: "🌇 Sore",
+          items: [
+            { text: "Tambah Hafalan Baru", xp: 50, done: false },
+            { text: "Review Hafalan", xp: 35, done: false },
+          ],
+        },
+        {
+          time: "🌙 Malam",
+          items: [
+            { text: "Murajaah Ringan / Murottal", xp: 30, done: false },
+            { text: "Evaluasi Belajar Hari Ini", xp: 25, done: false },
+            { text: "Planning Besok", xp: 20, done: false },
+            { text: "Tidur Tepat Waktu", xp: 15, done: false },
+          ],
+        },
+      ];
+
+      let totalXP = 840,
+        level = 4,
+        streak = 3,
+        dark = false;
+      let journals = [];
+      let hafalan = [];
+      let pomoDuration = 25 * 60,
+        pomoRemaining = 25 * 60,
+        pomoRunning = false,
+        pomoTimer = null,
+        pomoSession = 0;
+
+      // ===== INIT =====
+      document.addEventListener("DOMContentLoaded", () => {
+        initDate();
+        initQuote();
+        renderChecklist();
+        updateHero();
+        initWeek();
+        initChart();
+        updateLevelUI();
+        setTimeout(animateBars, 300);
+      });
+
+      function initDate() {
+        const d = new Date();
+        const days = [
+          "Ahad",
+          "Senin",
+          "Selasa",
+          "Rabu",
+          "Kamis",
+          "Jumat",
+          "Sabtu",
+        ];
+        const months = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "Mei",
+          "Jun",
+          "Jul",
+          "Ags",
+          "Sep",
+          "Okt",
+          "Nov",
+          "Des",
+        ];
+        document.getElementById("heroDate").textContent =
+          days[d.getDay()] +
+          ", " +
+          d.getDate() +
+          " " +
+          months[d.getMonth()] +
+          " " +
+          d.getFullYear();
+      }
+
+      function initQuote() {
+        const q = quotes[Math.floor(Math.random() * quotes.length)];
+        document.getElementById("quoteText").textContent = q.t;
+        document.getElementById("quoteSource").textContent = "— " + q.s;
+      }
+
+      // ===== CHECKLIST =====
+      function renderChecklist() {
+        const c = document.getElementById("checklistContainer");
+        c.innerHTML = "";
+        checklistData.forEach((group, gi) => {
+          const div = document.createElement("div");
+          div.className = "time-group";
+          const done = group.items.filter((i) => i.done).length;
+          div.innerHTML = `<div class="tg-header"><span class="tg-icon">${group.time.split(" ")[0]}</span><span class="tg-label">${group.time.slice(group.time.indexOf(" ") + 1)}</span><span class="tg-prog">${done}/${group.items.length}</span></div>`;
+          group.items.forEach((item, ii) => {
+            const el = document.createElement("div");
+            el.className = "check-item" + (item.done ? " done" : "");
+            el.innerHTML = `<div class="check-box"><span class="check-icon">✓</span></div><span class="ci-text">${item.text}</span><span class="ci-xp">+${item.xp} XP</span>`;
+            el.addEventListener("click", function (e) {
+              toggleCheck(gi, ii, this, e);
+            });
+            div.appendChild(el);
+          });
+          c.appendChild(div);
+        });
+        updateHero();
+      }
+
+      function toggleCheck(gi, ii, el, e) {
+        const item = checklistData[gi].items[ii];
+        item.done = !item.done;
+        el.classList.toggle("done", item.done);
+        if (item.done) {
+          totalXP += item.xp;
+          addRipple(el, e);
+          showToast("+" + item.xp + " XP! 🌟");
+          playTick();
+        } else {
+          totalXP = Math.max(0, totalXP - item.xp);
+        }
+        updateHero();
+        updateLevelUI();
+        re_renderGroupHeader(gi);
+      }
+
+      function re_renderGroupHeader(gi) {
+        const group = checklistData[gi];
+        const done = group.items.filter((i) => i.done).length;
+        const headers = document.querySelectorAll(".tg-prog");
+        if (headers[gi])
+          headers[gi].textContent = done + "/" + group.items.length;
+      }
+
+      function addRipple(el, e) {
+        const r = document.createElement("div");
+        r.className = "ripple";
+        const rect = el.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 2;
+        r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - rect.left - size / 2}px;top:${e.clientY - rect.top - size / 2}px`;
+        el.appendChild(r);
+        setTimeout(() => r.remove(), 600);
+      }
+
+      function resetAll() {
+        checklistData.forEach((g) =>
+          g.items.forEach((i) => {
+            if (i.done) {
+              totalXP = Math.max(0, totalXP - i.xp);
+              i.done = false;
+            }
+          }),
+        );
+        renderChecklist();
+        updateLevelUI();
+        showToast("Checklist direset untuk hari baru 🌅");
+      }
+
+      function updateHero() {
+        const all = checklistData.flatMap((g) => g.items);
+        const done = all.filter((i) => i.done).length;
+        const pct = Math.round((done / all.length) * 100);
+        document.getElementById("heroBar").style.width = pct + "%";
+        document.getElementById("heroPct").textContent = pct + "% selesai";
+        document.getElementById("heroCount").textContent =
+          done + "/" + all.length + " tasks";
+        document.getElementById("sumCheck").textContent = done;
+        const hafDone =
+          checklistData[2].items.filter((i) => i.done).length +
+          checklistData[3].items.slice(0, 1).filter((i) => i.done).length;
+        document.getElementById("sumHaf").textContent = hafDone * 5;
+        const belajarDone =
+          checklistData[0].items.slice(3).filter((i) => i.done).length +
+          checklistData[1].items.slice(0, 2).filter((i) => i.done).length;
+        document.getElementById("sumBelajar").textContent = belajarDone;
+      }
+
+      // ===== LEVEL =====
+      function updateLevelUI() {
+        const thresholds = [0, 200, 400, 700, 1100, 1600, 2200, 3000];
+        let lv = 1;
+        for (let i = 0; i < thresholds.length; i++) {
+          if (totalXP >= thresholds[i]) lv = i + 1;
+        }
+        lv = Math.min(lv, 7);
+        level = lv;
+        const next = thresholds[lv] || thresholds[thresholds.length - 1];
+        const prev = thresholds[lv - 1] || 0;
+        const pct = Math.round(((totalXP - prev) / (next - prev)) * 100);
+        document.getElementById("levelNum").textContent = "Lv. " + lv;
+        document.getElementById("xpFill").style.width =
+          Math.min(pct, 100) + "%";
+        const labels = [
+          "",
+          "Pemula",
+          "Penuntut Ilmu",
+          "Mujahid",
+          "Study Beast",
+          "Hafidz Muda",
+          "Al-Alim",
+          "Ulul Albab",
+        ];
+        document.querySelector(".level-card .level-label").textContent =
+          labels[lv] + " ⚡";
+        document.getElementById("streakNum").textContent = "🔥 " + streak;
+      }
+
+      // ===== NAV =====
+      function showPage(id, navEl) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((n) => n.classList.remove("active"));
+        document.getElementById("page-" + id).classList.add("active");
+        navEl.classList.add("active");
+        if (id === "week") animateBars();
+      }
+
+      // ===== DARK MODE =====
+      document
+        .getElementById("darkToggle")
+        .addEventListener("click", toggleDark);
+      function toggleDark() {
+        dark = !dark;
+        document.body.classList.toggle("dark", dark);
+        document.getElementById("darkToggle").textContent = dark ? "☀️" : "🌙";
+        const t2 = document.getElementById("darkToggle2");
+        if (t2) t2.classList.toggle("on", dark);
+      }
+
+      // ===== TOAST =====
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+      }
+      document
+        .getElementById("notifBtn")
+        .addEventListener("click", () =>
+          showToast("Sudah Subuh! Waktunya dzikir 🌙"),
+        );
+
+      // ===== HAFALAN =====
+      function addHafalan() {
+        const inp = document.getElementById("hafSurah");
+        const val = inp.value.trim();
+        if (!val) return;
+        hafalan.push({ surah: val, date: "Hari ini", done: false });
+        inp.value = "";
+        const list = document.getElementById("murajaahList");
+        const el = document.createElement("div");
+        el.className = "mj-item";
+        el.innerHTML = `<div class="mj-surah">${val}</div><div class="mj-date">Hari ini</div><button class="mj-done" onclick="toggleMJ(this)">✓</button>`;
+        list.prepend(el);
+        showToast('Hafalan "' + val + '" ditambahkan ✨');
+        updateHafRing();
+      }
+
+      function toggleMJ(btn) {
+        btn.classList.toggle("ok");
+        showToast(
+          btn.classList.contains("ok")
+            ? "Murajaah selesai! +30 XP 🌟"
+            : "Murajaah dibatalkan",
+        );
+        if (btn.classList.contains("ok")) {
+          totalXP += 30;
+          updateLevelUI();
+        }
+        updateHafRing();
+      }
+
+      function updateHafRing() {
+        const all = document.querySelectorAll(".mj-done");
+        const done = [...all].filter((b) => b.classList.contains("ok")).length;
+        const pct = Math.min(
+          Math.round((done / Math.max(all.length, 1)) * 100),
+          100,
+        );
+        const circumference = 2 * Math.PI * 32;
+        const offset = circumference - (pct / 100) * circumference;
+        document.getElementById("hafRing").style.strokeDashoffset = offset;
+        document.getElementById("hafPct").textContent = Math.round(
+          30 + pct * 0.7,
+        );
+      }
+
+      // ===== JOURNAL =====
+      function saveJournal() {
+        const area = document.getElementById("journalArea");
+        const val = area.value.trim();
+        if (!val) return;
+        const d = new Date();
+        const entry = {
+          text: val,
+          date: d.toLocaleDateString("id-ID", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+          }),
+        };
+        journals.unshift(entry);
+        area.value = "";
+        renderJournals();
+        showToast("Catatan tersimpan 💾");
+      }
+
+      function renderJournals() {
+        const c = document.getElementById("journalEntries");
+        c.innerHTML = "";
+        journals.slice(0, 5).forEach((j) => {
+          const el = document.createElement("div");
+          el.className = "je-item";
+          el.innerHTML = `<div class="je-date">${j.date}</div><div class="je-text">${j.text}</div>`;
+          c.appendChild(el);
+        });
+      }
+
+      // ===== WEEKLY GRID =====
+      function initWeek() {
+        const data = [72, 88, 60, 95, 80, 45, 0];
+        const names = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+        const nums = ["17", "18", "19", "20", "21", "22", "23"];
+        const maxVal = Math.max(...data) || 1;
+        const grid = document.getElementById("weekGrid");
+        grid.innerHTML = "";
+        const bestIdx = data.indexOf(Math.max(...data.filter((_, i) => i < 6)));
+        data.forEach((v, i) => {
+          const wd = document.createElement("div");
+          wd.className =
+            "wd" + (i === 6 ? " today" : "") + (i === bestIdx ? " best" : "");
+          const barH = Math.max(Math.round((v / maxVal) * 56), 4);
+          wd.innerHTML = `<div class="wd-name">${names[i]}</div><div class="wd-num">${nums[i]}</div><div class="wd-bar-wrap"><div class="wd-bar" style="height:${barH}px"></div></div><div class="wd-pct">${v ? v + "%" : "-"}</div>`;
+          grid.appendChild(wd);
+        });
+      }
+
+      // ===== MINI CHART =====
+      function initChart() {
+        const data = [65, 80, 55, 92, 78, 40, 0];
+        const mc = document.getElementById("miniChart");
+        mc.innerHTML = "";
+        const maxV = Math.max(...data) || 1;
+        data.forEach((v) => {
+          const bar = document.createElement("div");
+          bar.className = "mc-bar";
+          const targetH = Math.max(Math.round((v / maxV) * 84), 4);
+          bar.style.height = "4px";
+          bar.dataset.target = targetH;
+          mc.appendChild(bar);
+        });
+      }
+
+      function animateBars() {
+        setTimeout(() => {
+          document.querySelectorAll(".mc-bar").forEach((b) => {
+            b.style.height = b.dataset.target + "px";
+          });
+        }, 100);
+      }
+
+      // ===== POMODORO =====
+      function togglePomo() {
+        if (pomoRunning) {
+          clearInterval(pomoTimer);
+          pomoRunning = false;
+          document.getElementById("pomoStartBtn").textContent = "▶ Lanjut";
+          document.getElementById("pomoBadge").textContent = "Dijeda";
+        } else {
+          pomoRunning = true;
+          document.getElementById("pomoStartBtn").textContent = "⏸ Jeda";
+          document.getElementById("pomoBadge").textContent = "Fokus Aktif";
+          pomoTimer = setInterval(() => {
+            pomoRemaining--;
+            if (pomoRemaining <= 0) {
+              clearInterval(pomoTimer);
+              pomoRunning = false;
+              pomoSession++;
+              const isBreak = pomoSession % 4 === 0;
+              pomoRemaining = isBreak ? 15 * 60 : 5 * 60;
+              pomoDuration = pomoRemaining;
+              document.getElementById("pomoBadge").textContent = isBreak
+                ? "Istirahat Panjang"
+                : "Istirahat";
+              document.getElementById("pomoStartBtn").textContent = "▶ Mulai";
+              document.getElementById("pomoLabel").textContent = isBreak
+                ? "Istirahat 15 menit"
+                : "Istirahat 5 menit";
+              showToast(
+                isBreak
+                  ? "Waktu istirahat panjang! 🎉"
+                  : "Pomodoro selesai! +50 XP ☕",
+              );
+              if (!isBreak) {
+                totalXP += 50;
+                updateLevelUI();
+              }
+            }
+            updatePomoUI();
+          }, 1000);
+        }
+      }
+
+      function resetPomo() {
+        clearInterval(pomoTimer);
+        pomoRunning = false;
+        const sel = document.getElementById("pomoDurSel");
+        pomoDuration = (sel ? parseInt(sel.value) : 25) * 60;
+        pomoRemaining = pomoDuration;
+        document.getElementById("pomoStartBtn").textContent = "▶ Mulai";
+        document.getElementById("pomoBadge").textContent = "Siap Fokus";
+        document.getElementById("pomoLabel").textContent =
+          "Fokus " + pomoDuration / 60 + " menit";
+        updatePomoUI();
+      }
+
+      function changePomoDur() {
+        resetPomo();
+      }
+
+      function updatePomoUI() {
+        const m = Math.floor(pomoRemaining / 60)
+          .toString()
+          .padStart(2, "0");
+        const s = (pomoRemaining % 60).toString().padStart(2, "0");
+        document.getElementById("pomoTime").textContent = m + ":" + s;
+        const pct = 1 - pomoRemaining / pomoDuration;
+        const circum = 408;
+        document.getElementById("pomoFill").style.strokeDashoffset =
+          circum * pct;
+      }
+
+      // ===== SOUND =====
+      function playTick() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.frequency.setValueAtTime(880, ctx.currentTime);
+          o.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.1);
+          g.gain.setValueAtTime(0.15, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+          o.start();
+          o.stop(ctx.currentTime + 0.15);
+        } catch (e) {}
+      }
+
+      // ===== AI ASSISTANT =====
+      async function sendAI() {
+        const inp = document.getElementById("aiInput");
+        const msg = inp.value.trim();
+        if (!msg) return;
+        inp.value = "";
+        const history = document.getElementById("aiHistory");
+        const typing = document.getElementById("aiTypingEl");
+
+        const userEl = document.createElement("div");
+        userEl.className = "ai-msg user";
+        userEl.textContent = msg;
+        history.appendChild(userEl);
+        history.scrollTop = history.scrollHeight;
+
+        typing.style.display = "block";
+
+        const all = checklistData.flatMap((g) => g.items);
+        const doneItems = all.filter((i) => i.done).map((i) => i.text);
+        const pct = Math.round((doneItems.length / all.length) * 100);
+
+        const systemPrompt = `Kamu adalah asisten spiritual & produktivitas untuk app "Quran & Success Tracker". Pengguna berusia 18-22 tahun yang ingin balance antara hafalan Qur'an dan belajar kampus. 
+
+Status hari ini:
+- Task selesai: ${doneItems.length}/${all.length} (${pct}%)
+- Task yang selesai: ${doneItems.join(", ") || "belum ada"}
+- Total XP: ${totalXP}, Level: ${level}, Streak: ${streak} hari
+
+Berikan evaluasi singkat, motivasi, dan saran perbaikan yang ISLAMI dan PRODUKTIF. Gunakan bahasa Indonesia yang ramah, hangat, dan menyemangati. Sisipkan sesekali kata Arab sederhana. Maksimal 3-4 kalimat. Jangan terlalu formal.`;
+
+        try {
+          const resp = await fetch("https://api.anthropic.com/v1/messages", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: "claude-sonnet-4-20250514",
+              max_tokens: 300,
+              system: systemPrompt,
+              messages: [{ role: "user", content: msg }],
+            }),
+          });
+          const data = await resp.json();
+          typing.style.display = "none";
+          const text =
+            data.content?.[0]?.text || "Maaf, terjadi kesalahan. Coba lagi ya!";
+          const botEl = document.createElement("div");
+          botEl.className = "ai-msg bot";
+          botEl.textContent = text;
+          history.appendChild(botEl);
+          history.scrollTop = history.scrollHeight;
+        } catch (err) {
+          typing.style.display = "none";
+          const botEl = document.createElement("div");
+          botEl.className = "ai-msg bot";
+          botEl.textContent =
+            "Maaf, koneksi bermasalah. Tetap semangat ya akhi! 💪";
+          history.appendChild(botEl);
+        }
+      }
+    </script>
+  </body>
+</html>
